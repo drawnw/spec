@@ -1,12 +1,12 @@
-# netdsl スキーマ (YAML 表記の JSON Schema)
+# drawnw スキーマ (YAML 表記の JSON Schema)
 $schema: https://json-schema.org/draft/2020-12/schema
-title: netdsl
+title: drawnw
 description: ネットワーク構成の事実を記録する DSL ファイル全体。
 type: object
 properties:
-  netdsl:
+  drawnw:
     const: '0.1'
-    description: netdsl スキーマバージョン
+    description: drawnw スキーマバージョン
     type: string
   network:
     $ref: '#/$defs/NetworkMeta'
@@ -35,7 +35,7 @@ properties:
       $ref: '#/$defs/Segment'
     type: array
 required:
-- netdsl
+- drawnw
 - network
 additionalProperties: false
 $defs:

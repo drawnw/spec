@@ -1,8 +1,8 @@
-# netdsl 0.1 リファレンス
+# drawnw 0.1 リファレンス
 
-netdsl ファイルに書ける項目の一覧です。
+drawnw ファイルに書ける項目の一覧です。
 
-- 項目の形 (型・必須かどうか) の正式な定義: [`schema/netdsl.schema.yaml`](../schema/netdsl.schema.yaml)
+- 項目の形 (型・必須かどうか) の正式な定義: [`schema/drawnw.schema.yaml`](../schema/drawnw.schema.yaml)
 - JSON Schema では表現できない制約: [`docs/spec.md`](spec.md) (表中の `U-1` などは spec.md の制約 ID)
 
 ## 共通のきまり
@@ -16,7 +16,7 @@ netdsl ファイルに書ける項目の一覧です。
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `netdsl` | 文字列 | ○ | スキーマバージョン。`"0.1"` 固定 |
+| `drawnw` | 文字列 | ○ | スキーマバージョン。`"0.1"` 固定 |
 | `network` | [network](#network) | ○ | ネットワーク全体のメタ情報 |
 | `sites` | [site](#sites) の配列 | | 拠点 |
 | `devices` | [device](#devices) の配列 | | 機器 |
@@ -175,7 +175,7 @@ link の端点。次のいずれか 1 つの形で書く。
 本社と支社をインターネット回線で結び、本社内にコアスイッチとフロアスイッチがある構成。
 
 ```yaml
-netdsl: "0.1"
+drawnw: "0.1"
 network:
   name: サンプル社ネットワーク
 
