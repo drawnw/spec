@@ -1,8 +1,8 @@
-# netdsl 0.1 仕様: 意味的制約
+# drawnw 0.1 仕様: 意味的制約
 
-netdsl ファイルの形 (項目名・型・必須かどうか) は `schema/netdsl.schema.yaml` で定める。
+drawnw ファイルの形 (項目名・型・必須かどうか) は `schema/drawnw.schema.yaml` で定める。
 本書は、JSON Schema では表現できない制約 (意味的制約) を定める。
-netdsl ファイルは、スキーマ検証と本書の制約の両方を満たさなければならない。
+drawnw ファイルは、スキーマ検証と本書の制約の両方を満たさなければならない。
 
 ## 1. 一意性
 

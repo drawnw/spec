@@ -1,4 +1,4 @@
-# netdsl
+# drawnw
 
 [nwdsl](https://github.com/thinas1115/nwdsl) を参考にしている。
 
@@ -16,7 +16,7 @@
 ## 例
 
 ```yaml
-netdsl: "0.1"
+drawnw: "0.1"
 network:
   name: サンプル社ネットワーク
 
@@ -45,5 +45,5 @@ links:
 |---|---|
 | [docs/reference.md](docs/reference.md) | 書ける項目の一覧と例 |
 | [docs/spec.md](docs/spec.md) | JSON Schema では表現できない制約 (意味的制約) |
-| [schema/netdsl.schema.yaml](schema/netdsl.schema.yaml) | JSON Schema (2020-12、YAML 表記) |
+| [schema/drawnw.schema.yaml](schema/drawnw.schema.yaml) | JSON Schema (2020-12、YAML 表記) |
 
