@@ -146,6 +146,7 @@ nwdsl は構成図・経路図・設計書表の生成を目的とし、ビュ�
 | `sites` (入れ子にできない) | `areas` (`parent` で入れ子にできる) | 拠点の中の建物・フロア・ラックといった設置場所の階層を記録できない |
 | `links[].lag` | `interfaces[].lag` | LAG は各機器の IF に設定するもので、両端で名前が異なりうる |
 | `devices[].redundancy_group` の説明 (HSRP/VRRP・スタック) | 「冗長構成を組む機器の組」に限定 | 冗長化の方式 (設定) は記録せず、組であることだけを記録する |
+| `devices[].id` のみ | `devices[].name` を追加 | ID とは別に、機器の名称を記録できない |
 | `devices[].mgmt_ipv4` | `interfaces[].mgmt` | 管理 IP を `interfaces[].ipv4` と 2 か所に書けてしまい、食い違いを判別できない |
 | `clouds[].kind: wan` | `clouds[].kind: vpn` | WAN という語が、事業者回線全般 (インターネット回線も含む) を指す語と紛れる |
 | `segments[].site` (1 拠点のみ) | `segments[].areas` (1 エリア以上) | 同じ VLAN を複数拠点に延ばす構成 (L2 延伸) を記録できない |
