@@ -10,9 +10,9 @@ properties:
     type: string
   network:
     $ref: '#/$defs/NetworkMeta'
-  sites:
+  areas:
     items:
-      $ref: '#/$defs/Site'
+      $ref: '#/$defs/Area'
     type: array
   devices:
     items:
@@ -39,6 +39,30 @@ required:
 - network
 additionalProperties: false
 $defs:
+  Area:
+    additionalProperties: false
+    description: エリア (拠点・建物・フロア・ラックなど、機器の設置場所)。parent で入れ子にできる。
+    properties:
+      id:
+        description: エリアID (ファイル内で一意)
+        type: string
+      name:
+        description: エリア名
+        type: string
+      parent:
+        type: [string, 'null']
+        description: 親エリアID (areas を参照)。省略すると最上位のエリア
+      location:
+        type: [string, 'null']
+        description: 所在地
+      description:
+        type: [string, 'null']
+        description: 補足
+    required:
+    - id
+    - name
+    title: Area
+    type: object
   Circuit:
     additionalProperties: false
     description: キャリア回線契約。結線 (link) とは分離して契約情報を保持する。
@@ -105,8 +129,8 @@ $defs:
       id:
         description: 機器ID (ファイル内で一意)
         type: string
-      site:
-        description: 設置拠点ID (sites を参照)
+      area:
+        description: 設置エリアID (areas を参照)
         type: string
       role:
         description: 機器の役割
@@ -138,7 +162,7 @@ $defs:
         type: array
     required:
     - id
-    - site
+    - area
     title: Device
     type: object
   Endpoint:
@@ -269,8 +293,8 @@ $defs:
       id:
         description: セグメントID (ファイル内で一意)
         type: string
-      sites:
-        description: 所属拠点IDの一覧 (sites を参照。複数拠点に延伸している場合はすべての拠点を書く)
+      areas:
+        description: 所属エリアIDの一覧 (areas を参照。複数エリアに延伸している場合はすべてのエリアを書く。子孫のエリアにも及ぶ)
         items:
           type: string
         minItems: 1
@@ -295,27 +319,6 @@ $defs:
         description: 補足
     required:
     - id
-    - sites
+    - areas
     title: Segment
-    type: object
-  Site:
-    additionalProperties: false
-    description: 拠点 (機器の設置場所)。
-    properties:
-      id:
-        description: 拠点ID (ファイル内で一意)
-        type: string
-      name:
-        description: 拠点名
-        type: string
-      location:
-        type: [string, 'null']
-        description: 所在地
-      description:
-        type: [string, 'null']
-        description: 補足
-    required:
-    - id
-    - name
-    title: Site
     type: object

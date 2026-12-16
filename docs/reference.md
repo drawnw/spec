@@ -18,7 +18,7 @@ drawnw ファイルに書ける項目の一覧です。
 |---|---|---|---|
 | `drawnw` | 文字列 | ○ | スキーマバージョン。`"0.1"` 固定 |
 | `network` | [network](#network) | ○ | ネットワーク全体のメタ情報 |
-| `sites` | [site](#sites) の配列 | | 拠点 |
+| `areas` | [area](#areas) の配列 | | エリア (機器の設置場所) |
 | `devices` | [device](#devices) の配列 | | 機器 |
 | `clouds` | [cloud](#clouds) の配列 | | クラウド (事業者のネットワーク) |
 | `circuits` | [circuit](#circuits) の配列 | | 回線契約 |
@@ -34,16 +34,19 @@ drawnw ファイルに書ける項目の一覧です。
 | `name` | 文字列 | ○ | ネットワーク名 |
 | `description` | 文字列 / null | | 補足 |
 
-## sites
+## areas
 
-拠点 (機器の設置場所)。
+エリア (拠点・建物・フロア・ラックなど、機器の設置場所)。`parent` で入れ子にできる。
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `id` | 文字列 | ○ | 拠点 ID |
-| `name` | 文字列 | ○ | 拠点名 |
+| `id` | 文字列 | ○ | エリア ID |
+| `name` | 文字列 | ○ | エリア名 |
+| `parent` | 文字列 / null | | 親エリア ID。`areas[].id` を参照 (R-8)。省略すると最上位のエリア。`parent` をたどって自分自身に戻ってはならない (A-1) |
 | `location` | 文字列 / null | | 所在地 |
 | `description` | 文字列 / null | | 補足 |
+
+親の親…とたどったエリアをすべて、そのエリアの **祖先** と呼ぶ。
 
 ## devices
 
@@ -52,7 +55,7 @@ drawnw ファイルに書ける項目の一覧です。
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
 | `id` | 文字列 | ○ | 機器 ID |
-| `site` | 文字列 | ○ | 設置拠点 ID。`sites[].id` を参照 (R-1) |
+| `area` | 文字列 | ○ | 設置エリア ID。`areas[].id` を参照 (R-1) |
 | `role` | 列挙 | | 機器の役割 (下表) |
 | `platform` | 文字列 / null | | 機種・型番 |
 | `redundancy_group` | 文字列 / null | | 冗長構成を組む機器の組の名前。同じ組の機器に同じ名前を書く |
@@ -86,7 +89,7 @@ drawnw ファイルに書ける項目の一覧です。
 | `ipv6` | 文字列 / null | | IPv6 アドレス (CIDR 形式)。自動で付くリンクローカルアドレスは書かない |
 | `mgmt` | 真偽値 / null | | 機器の管理 (SSH / SNMP 等) に使うインターフェースであれば `true` |
 | `lag` | 文字列 / null | | 所属する LAG (複数のポートを束ねたもの) の名前 |
-| `segments` | 文字列の配列 | | 所属セグメント ID。`segments[].id` を参照 (R-3)。重複不可。複数の VLAN を流すトランクポートは複数書く。セグメントの `sites` に機器の `site` が含まれていなければならない (R-7) |
+| `segments` | 文字列の配列 | | 所属セグメント ID。`segments[].id` を参照 (R-3)。重複不可。複数の VLAN を流すトランクポートは複数書く。セグメントの `areas` に、機器の `area` またはその祖先が含まれていなければならない (R-7) |
 
 ## clouds
 
@@ -133,9 +136,9 @@ drawnw ファイルに書ける項目の一覧です。
 
 | 値 | 意味 | 端点 |
 |---|---|---|
-| `cable` | 自分たちで敷いたケーブル (LAN ケーブル、光ファイバー、DAC 等) | 機器の IF。片側に限り接続先不明を書ける (L-2)。両端の機器は同じ拠点 (L-3) |
-| `wireless` | 自分たちで設置した無線 (無線ブリッジ等) | 両側とも機器の IF (L-4) |
-| `carrier` | 事業者と契約した回線 (光回線、専用線、モバイル回線等) | 機器の IF またはクラウド。少なくとも片側は機器の IF (L-5) |
+| `cable` | 自分たちで敷いたケーブル (LAN ケーブル、光ファイバー、DAC 等) | 機器の IF。片側に限り接続先不明を書ける (L-2) |
+| `wireless` | 自分たちで設置した無線 (無線ブリッジ等) | 両側とも機器の IF (L-3) |
+| `carrier` | 事業者と契約した回線 (光回線、専用線、モバイル回線等) | 機器の IF またはクラウド。少なくとも片側は機器の IF (L-4) |
 
 共通の制約:
 
@@ -150,7 +153,7 @@ link の端点。次のいずれか 1 つの形で書く。
 |---|---|---|
 | `{ device: <機器ID>, interface: <IF名> }` | 機器のインターフェース | すべて |
 | `{ cloud: <クラウドID> }` | クラウド | `carrier` のみ |
-| `{ unknown: true }` | 接続は存在するが、相手の機器・IF は未判明 | `cable` の片側のみ (L-6) |
+| `{ unknown: true }` | 接続は存在するが、相手の機器・IF は未判明 | `cable` の片側のみ (L-5) |
 
 - `device` は `devices[].id`、`cloud` は `clouds[].id` を参照する (R-4、R-5)
 - `interface` は `devices[].interfaces` に宣言されていなくてもよい
@@ -163,7 +166,7 @@ link の端点。次のいずれか 1 つの形で書く。
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
 | `id` | 文字列 | ○ | セグメント ID |
-| `sites` | 文字列の配列 (1 個以上) | ○ | 所属拠点 ID。`sites[].id` を参照 (R-2)。重複不可。複数拠点に延伸している場合はすべての拠点を書く |
+| `areas` | 文字列の配列 (1 個以上) | ○ | 所属エリア ID。`areas[].id` を参照 (R-2)。重複不可。複数エリアに延伸している場合はすべてのエリアを書く。書いたエリアの子孫のエリアにある機器も所属できる (R-7) |
 | `name` | 文字列 / null | | セグメント名 |
 | `vlan` | 整数 / null | | VLAN ID (1〜4094) |
 | `ipv4` | 文字列 / null | | IPv4 ネットワークアドレス (CIDR 形式) |
@@ -172,22 +175,28 @@ link の端点。次のいずれか 1 つの形で書く。
 
 ## 例
 
-本社と支社をインターネット回線で結び、本社内にコアスイッチとフロアスイッチがある構成。
+本社と支社をインターネット回線で結び、本社 1F にコアスイッチ、3F にフロアスイッチがある構成。
 
 ```yaml
 drawnw: "0.1"
 network:
   name: サンプル社ネットワーク
 
-sites:
+areas:
   - id: hq
     name: 本社
+  - id: hq-1f
+    name: 本社 1F
+    parent: hq
+  - id: hq-3f
+    name: 本社 3F
+    parent: hq
   - id: br01
     name: 大阪支社
 
 devices:
   - id: hq-rt01
-    site: hq
+    area: hq-1f
     role: router
     interfaces:
       - name: wan1
@@ -196,7 +205,7 @@ devices:
         ipv4: 10.0.10.1/24
         segments: [hq-staff]
   - id: hq-core01
-    site: hq
+    area: hq-1f
     role: l3switch
     interfaces:
       - name: port1
@@ -212,7 +221,7 @@ devices:
         mgmt: true
         segments: [hq-staff]
   - id: hq-floor01
-    site: hq
+    area: hq-3f
     role: l2switch
     interfaces:
       - name: port1
@@ -222,7 +231,7 @@ devices:
         lag: lag1
         segments: [hq-staff, hq-guest]
   - id: br-rt01
-    site: br01
+    area: br01
     role: router
     interfaces:
       - name: wan1
@@ -285,12 +294,12 @@ links:
 
 segments:
   - id: hq-staff
-    sites: [hq]
+    areas: [hq]
     name: 社員用
     vlan: 10
     ipv4: 10.0.10.0/24
   - id: hq-guest
-    sites: [hq]
+    areas: [hq]
     name: 来客用
     vlan: 20
     ipv4: 10.0.20.0/24

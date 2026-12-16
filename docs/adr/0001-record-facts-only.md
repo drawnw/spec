@@ -23,7 +23,7 @@ drawnw が記録するのは、**観測・契約・設定によって確認で�
 
 | 区分 | 記録するか | 例 |
 |---|---|---|
-| 現に存在する構成要素とその属性 | する | 拠点、機器、IF、クラウド、回線契約、結線、セグメント |
+| 現に存在する構成要素とその属性 | する | エリア (拠点・フロア等)、機器、IF、クラウド、回線契約、結線、セグメント |
 | 構成上の役割・所属・冗長関係 | する | role, redundancy_group, lag |
 | 過去に存在したことの事実 | する | 解約済みの回線 (`circuits[].status: decommissioned`) |
 | 確認済みの範囲で、相手が未判明の接続 | する | 後述の接続先不明の端点 |
@@ -48,7 +48,7 @@ drawnw が記録するのは、**観測・契約・設定によって確認で�
 
 - `drawnw` (必須): 形式とバージョンの宣言
 - `network` (必須): ネットワーク全体のメタ情報
-- `sites` / `devices` / `clouds` / `circuits` / `links` / `segments` (任意)
+- `areas` / `devices` / `clouds` / `circuits` / `links` / `segments` (任意)
 
 各要素のフィールド定義は `schema/drawnw.schema.yaml` に、JSON Schema では表現できない
 意味的制約 (参照の整合性、link type ごとの端点制約など) は [`docs/spec.md`](../spec.md) に定める。
@@ -85,7 +85,7 @@ links:
 | 不明な端点は片側のみ。両端点を不明にしてはならない | 両側とも不明な接続は、記録しても何も特定しない |
 | 不明な端点は `cable` でのみ使える | 現時点で必要なのは構内調査のケースのみ (Alternatives 参照) |
 
-- 不明側には、参照先の存在・同一拠点であることの制約を適用しない
+- 不明側には、参照先の存在の制約を適用しない
 - 既知側の IF には、通常の link と同じく「同じ物理ポートを複数の物理 link で使ってはならない」制約を適用する
 - `speed` / `media` は既知側で観測できる事実なので、指定してよい
 
@@ -120,7 +120,7 @@ links:
 
 ## 出自
 
-要素モデル (sites〜segments の構成とフィールド、意味的制約) は
+要素モデル (areas〜segments の構成とフィールド、意味的制約) は
 nwdsl `0.1` (thinas1115/nwdsl, commit 0940fdb) のトポロジ定義を土台にしている。
 nwdsl は構成図・経路図・設計書表の生成を目的とし、ビュー定義・想定経路を同じファイルに含むため、
 §1 の原則に照らして取捨した。差分は付録 A を参照。nwdsl の変更は自動では取り込まない。
@@ -142,11 +142,12 @@ nwdsl は構成図・経路図・設計書表の生成を目的とし、ビュ�
 | link 端点に接続先不明を書けない | 片側に `{ unknown: true }` を許可 | §3 |
 | `links[].id` | `links[].label` (cable のみ。一意制約なし) | スキーマ内に参照元がない。現物のケーブルラベルを記録する項目に置き換える |
 | `domains` と `links[].domain` | なし | §1 経路制御の設定 |
+| `sites` (入れ子にできない) | `areas` (`parent` で入れ子にできる) | 拠点の中の建物・フロア・ラックといった設置場所の階層を記録できない |
 | `links[].lag` | `interfaces[].lag` | LAG は各機器の IF に設定するもので、両端で名前が異なりうる |
 | `devices[].redundancy_group` の説明 (HSRP/VRRP・スタック) | 「冗長構成を組む機器の組」に限定 | 冗長化の方式 (設定) は記録せず、組であることだけを記録する |
 | `devices[].mgmt_ipv4` | `interfaces[].mgmt` | 管理 IP を `interfaces[].ipv4` と 2 か所に書けてしまい、食い違いを判別できない |
 | `clouds[].kind: wan` | `clouds[].kind: vpn` | WAN という語が、事業者回線全般 (インターネット回線も含む) を指す語と紛れる |
-| `segments[].site` (1 拠点のみ) | `segments[].sites` (1 拠点以上) | 同じ VLAN を複数拠点に延ばす構成 (L2 延伸) を記録できない |
+| `segments[].site` (1 拠点のみ) | `segments[].areas` (1 エリア以上) | 同じ VLAN を複数拠点に延ばす構成 (L2 延伸) を記録できない |
 | IP アドレスは `ipv4` のみ | `interfaces[].ipv6` / `segments[].ipv6` を追加 | IPv4 と IPv6 を併用する構成 (デュアルスタック) を記録できない |
 | `interfaces[].segment` (1 つのみ) | `interfaces[].segments` (配列) | 複数の VLAN を流すトランクポートを記録できない |
 | `devices[].role: wlc` | `devices[].role: wireless-controller` | メーカー寄りの略語を避ける |
