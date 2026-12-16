@@ -55,6 +55,7 @@ drawnw ファイルに書ける項目の一覧です。
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
 | `id` | 文字列 | ○ | 機器 ID |
+| `name` | 文字列 / null | | 機器名 |
 | `area` | 文字列 | ○ | 設置エリア ID。`areas[].id` を参照 (R-1) |
 | `role` | 列挙 | | 機器の役割 (下表) |
 | `platform` | 文字列 / null | | 機種・型番 |
@@ -198,6 +199,7 @@ areas:
 
 devices:
   - id: hq-rt01
+    name: 本社ルーター
     area: hq-1f
     role: router
     interfaces:
