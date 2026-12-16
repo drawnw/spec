@@ -198,6 +198,14 @@ $defs:
       required:
       - unknown
       type: object
+    - additionalProperties: false
+      description: 接続先なし。ケーブルは挿さっているがリンクが確立しておらず、相手の機器が確認できない (cable の片側のみ許可)
+      properties:
+        none:
+          const: true
+      required:
+      - none
+      type: object
   Interface:
     additionalProperties: false
     description: 機器のインターフェース (物理・論理)。
