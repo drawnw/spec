@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-13
+- 一部改訂: §1 の「リンクダウン」の扱いを [ADR-0002](0002-endpoint-none.md) で変更
 
 ## Context
 

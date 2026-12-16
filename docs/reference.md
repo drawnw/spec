@@ -128,7 +128,7 @@ drawnw ファイルに書ける項目の一覧です。
 | `endpoints` | [endpoint](#endpoints) の配列 (2 個) | ○ | 両端点 |
 | `circuit` | 文字列 / null | | 回線 ID。`circuits[].id` を参照 (R-6)。`carrier` では必須、他の type では指定不可 (F-1) |
 | `label` | 文字列 / null | | ケーブルに貼られたラベル。`cable` のみ (F-2) |
-| `speed` | 文字列 / null | | リンク速度 (例: `1G`、`10G`)。`cable` のみ (F-2) |
+| `speed` | 文字列 / null | | リンク速度 (例: `1G`、`10G`)。`cable` のみ (F-2)。接続先なしの端点を含む link では指定不可 (F-3) |
 | `media` | 文字列 / null | | ケーブルの種類 (例: `UTP Cat6`、`SMF LR`、`DAC`)。`cable` のみ (F-2) |
 | `description` | 文字列 / null | | 補足 |
 
@@ -136,7 +136,7 @@ drawnw ファイルに書ける項目の一覧です。
 
 | 値 | 意味 | 端点 |
 |---|---|---|
-| `cable` | 自分たちで敷いたケーブル (LAN ケーブル、光ファイバー、DAC 等) | 機器の IF。片側に限り接続先不明を書ける (L-2) |
+| `cable` | 自分たちで敷いたケーブル (LAN ケーブル、光ファイバー、DAC 等) | 機器の IF。片側に限り接続先不明または接続先なしを書ける (L-2) |
 | `wireless` | 自分たちで設置した無線 (無線ブリッジ等) | 両側とも機器の IF (L-3) |
 | `carrier` | 事業者と契約した回線 (光回線、専用線、モバイル回線等) | 機器の IF またはクラウド。少なくとも片側は機器の IF (L-4) |
 
@@ -153,11 +153,13 @@ link の端点。次のいずれか 1 つの形で書く。
 |---|---|---|
 | `{ device: <機器ID>, interface: <IF名> }` | 機器のインターフェース | すべて |
 | `{ cloud: <クラウドID> }` | クラウド | `carrier` のみ |
-| `{ unknown: true }` | 接続は存在するが、相手の機器・IF は未判明 | `cable` の片側のみ (L-5) |
+| `{ unknown: true }` | 接続先不明。リンクは確立しているが、相手の機器・IF は未判明 | `cable` の片側のみ (L-5) |
+| `{ none: true }` | 接続先なし。ケーブルは挿さっているがリンクが確立しておらず、相手の機器が確認できない | `cable` の片側のみ (L-5) |
 
 - `device` は `devices[].id`、`cloud` は `clouds[].id` を参照する (R-4、R-5)
 - `interface` は `devices[].interfaces` に宣言されていなくてもよい
-- 接続先が判明したら、`{ unknown: true }` を `{ device, interface }` に置き換える
+- 接続先が判明したら、`{ unknown: true }` / `{ none: true }` を `{ device, interface }` に置き換える
+- `{ unknown: true }` と `{ none: true }` を組み合わせて両端点に書くことはできない (L-5)
 
 ## segments
 
@@ -291,6 +293,12 @@ links:
       - { unknown: true }
     speed: 1G
     description: リンクアップ確認済み。接続先は調査中
+  - type: cable
+    endpoints:
+      - { device: hq-floor01, interface: port23 }
+      - { none: true }
+    media: UTP Cat6
+    description: ケーブルは挿さっているがリンクダウン。先は未配線の可能性
 
 segments:
   - id: hq-staff
