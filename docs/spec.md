@@ -8,25 +8,26 @@ drawnw ファイルは、スキーマ検証と本書の制約の両方を満た�
 
 | ID | 制約 |
 |---|---|
-| U-1 | `sites[].id` / `devices[].id` / `clouds[].id` / `circuits[].id` / `segments[].id` は、それぞれの種類の中でファイル内で一意 |
+| U-1 | `areas[].id` / `devices[].id` / `clouds[].id` / `circuits[].id` / `segments[].id` は、それぞれの種類の中でファイル内で一意 |
 | U-2 | `devices[].interfaces[].name` は、同じ機器の中で一意 |
 
 ## 2. 参照の整合性
 
 | ID | 参照元 | 参照先 (存在しなければならない) |
 |---|---|---|
-| R-1 | `devices[].site` | `sites[].id` |
-| R-2 | `segments[].sites[]` | `sites[].id` |
+| R-1 | `devices[].area` | `areas[].id` |
+| R-2 | `segments[].areas[]` | `areas[].id` |
 | R-3 | `devices[].interfaces[].segments[]` | `segments[].id` |
 | R-4 | 端点の `device` | `devices[].id` |
 | R-5 | 端点の `cloud` | `clouds[].id` |
 | R-6 | `links[].circuit` | `circuits[].id` |
+| R-8 | `areas[].parent` | `areas[].id` |
 
 端点の `interface` は `devices[].interfaces[].name` に宣言されていなくてもよい (ADR-0001 §2)。
 
 | ID | 制約 |
 |---|---|
-| R-7 | IF が属するセグメントの `sites` には、その IF を持つ機器の `site` が含まれていなければならない |
+| R-7 | IF が属するセグメントの `areas` には、その IF を持つ機器の `area` またはその祖先 (§6) のいずれかが含まれていなければならない |
 
 ## 3. link の端点
 
@@ -34,10 +35,9 @@ drawnw ファイルは、スキーマ検証と本書の制約の両方を満た�
 |---|---|
 | L-1 | 2 つの端点は同一であってはならない (同じ機器の同じ IF 同士、同じクラウド同士) |
 | L-2 | `cable`: 端点は機器の IF。片側に限り接続先不明 (`{ unknown: true }`) を書ける |
-| L-3 | `cable`: 両端が機器の IF の場合、2 つの機器の `site` は同じでなければならない |
-| L-4 | `wireless`: 端点は両側とも機器の IF |
-| L-5 | `carrier`: 端点は機器の IF またはクラウド。少なくとも片側は機器の IF |
-| L-6 | 接続先不明の端点は `cable` でのみ使え、両端点を不明にしてはならない (ADR-0001 §3) |
+| L-3 | `wireless`: 端点は両側とも機器の IF |
+| L-4 | `carrier`: 端点は機器の IF またはクラウド。少なくとも片側は機器の IF |
+| L-5 | 接続先不明の端点は `cable` でのみ使え、両端点を不明にしてはならない (ADR-0001 §3) |
 
 ## 4. link の項目
 
@@ -52,3 +52,11 @@ drawnw ファイルは、スキーマ検証と本書の制約の両方を満た�
 |---|---|
 | P-1 | 同じ機器の同じ IF を、複数の `cable` / `carrier` の端点に使ってはならない |
 | P-2 | 1 つの回線 (`circuits[].id`) を、複数の link から参照してはならない (1 契約 1 結線) |
+
+## 6. area の階層
+
+`areas[].parent` を書いた area は、その親 area の中にある。親の親…とたどった area をすべて、その area の **祖先** と呼ぶ。
+
+| ID | 制約 |
+|---|---|
+| A-1 | `parent` をたどって自分自身に戻ってはならない (自分を親にすること、循環することを含む) |
