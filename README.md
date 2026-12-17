@@ -16,8 +16,9 @@
 ## 例
 
 ```yaml
-drawnw: "0.1"
+drawnw: "0.2"
 network:
+  id: sample
   name: サンプル社ネットワーク
 
 areas:

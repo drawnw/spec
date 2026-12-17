@@ -1,4 +1,4 @@
-# drawnw 0.1 仕様: 意味的制約
+# drawnw 0.2 仕様: 意味的制約
 
 drawnw ファイルの形 (項目名・型・必須かどうか) は `schema/drawnw.schema.yaml` で定める。
 本書は、JSON Schema では表現できない制約 (意味的制約) を定める。
@@ -9,7 +9,7 @@ drawnw ファイルは、スキーマ検証と本書の制約の両方を満た�
 | ID | 制約 |
 |---|---|
 | U-1 | `areas[].id` / `devices[].id` / `clouds[].id` / `circuits[].id` / `segments[].id` は、それぞれの種類の中でファイル内で一意 |
-| U-2 | `devices[].interfaces[].name` は、同じ機器の中で一意 |
+| U-2 | `devices[].interfaces[].id` は、同じ機器の中で一意 |
 
 ## 2. 参照の整合性
 
@@ -23,7 +23,7 @@ drawnw ファイルは、スキーマ検証と本書の制約の両方を満た�
 | R-6 | `links[].circuit` | `circuits[].id` |
 | R-8 | `areas[].parent` | `areas[].id` |
 
-端点の `interface` は `devices[].interfaces[].name` に宣言されていなくてもよい (ADR-0001 §2)。
+端点の `interface` は `devices[].interfaces[].id` に宣言されていなくてもよい (ADR-0001 §2)。
 
 | ID | 制約 |
 |---|---|
