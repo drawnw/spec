@@ -5,7 +5,7 @@ description: ネットワーク構成の事実を記録する DSL ファイル�
 type: object
 properties:
   drawnw:
-    const: '0.1'
+    const: '0.2'
     description: drawnw スキーマバージョン
     type: string
   network:
@@ -47,8 +47,8 @@ $defs:
         description: エリアID (ファイル内で一意)
         type: string
       name:
+        type: [string, 'null']
         description: エリア名
-        type: string
       parent:
         type: [string, 'null']
         description: 親エリアID (areas を参照)。省略すると最上位のエリア
@@ -60,7 +60,6 @@ $defs:
         description: 補足
     required:
     - id
-    - name
     title: Area
     type: object
   Circuit:
@@ -105,8 +104,8 @@ $defs:
         description: クラウドID (ファイル内で一意)
         type: string
       name:
+        type: [string, 'null']
         description: クラウドの名称
-        type: string
       kind:
         description: クラウドの種別
         enum:
@@ -119,7 +118,6 @@ $defs:
         description: 補足
     required:
     - id
-    - name
     title: Cloud
     type: object
   Device:
@@ -129,6 +127,9 @@ $defs:
       id:
         description: 機器ID (ファイル内で一意)
         type: string
+      name:
+        type: [string, 'null']
+        description: 機器名
       area:
         description: 設置エリアID (areas を参照)
         type: string
@@ -175,7 +176,7 @@ $defs:
           description: 機器ID (devices を参照)
           type: string
         interface:
-          description: インターフェース名 (devices[].interfaces に宣言されていなくてもよい)
+          description: インターフェースID (devices[].interfaces に宣言されていなくてもよい)
           type: string
       required:
       - device
@@ -210,9 +211,12 @@ $defs:
     additionalProperties: false
     description: 機器のインターフェース (物理・論理)。
     properties:
-      name:
-        description: インターフェース名 (機器内で一意)
+      id:
+        description: インターフェースID (機器内で一意)
         type: string
+      name:
+        type: [string, 'null']
+        description: インターフェース名
       description:
         type: [string, 'null']
         description: 補足
@@ -235,7 +239,7 @@ $defs:
         uniqueItems: true
         type: array
     required:
-    - name
+    - id
     title: Interface
     type: object
   Link:
@@ -284,14 +288,17 @@ $defs:
     additionalProperties: false
     description: ネットワーク全体のメタ情報。
     properties:
-      name:
-        description: ネットワーク名
+      id:
+        description: ネットワークID
         type: string
+      name:
+        type: [string, 'null']
+        description: ネットワーク名
       description:
         type: [string, 'null']
         description: 補足
     required:
-    - name
+    - id
     title: NetworkMeta
     type: object
   Segment:

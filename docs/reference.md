@@ -1,4 +1,4 @@
-# drawnw 0.1 リファレンス
+# drawnw 0.2 リファレンス
 
 drawnw ファイルに書ける項目の一覧です。
 
@@ -10,13 +10,13 @@ drawnw ファイルに書ける項目の一覧です。
 - スキーマに定義していない項目を書くとエラーになる
 - 任意の項目は、省略すると「未記録」を意味する。既定値はない
 - 「文字列 / null」と書いた項目は `null` (`~`) も書ける。意味は省略と同じ
-- ID はそれぞれの種類の中でファイル内で一意 (U-1)
+- ID はそれぞれの種類の中でファイル内で一意 (U-1)。インターフェース ID は機器の中で一意 (U-2)
 
 ## ファイルの構成
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `drawnw` | 文字列 | ○ | スキーマバージョン。`"0.1"` 固定 |
+| `drawnw` | 文字列 | ○ | スキーマバージョン。`"0.2"` 固定 |
 | `network` | [network](#network) | ○ | ネットワーク全体のメタ情報 |
 | `areas` | [area](#areas) の配列 | | エリア (機器の設置場所) |
 | `devices` | [device](#devices) の配列 | | 機器 |
@@ -31,7 +31,8 @@ drawnw ファイルに書ける項目の一覧です。
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `name` | 文字列 | ○ | ネットワーク名 |
+| `id` | 文字列 | ○ | ネットワーク ID |
+| `name` | 文字列 / null | | ネットワーク名 |
 | `description` | 文字列 / null | | 補足 |
 
 ## areas
@@ -41,7 +42,7 @@ drawnw ファイルに書ける項目の一覧です。
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
 | `id` | 文字列 | ○ | エリア ID |
-| `name` | 文字列 | ○ | エリア名 |
+| `name` | 文字列 / null | | エリア名 |
 | `parent` | 文字列 / null | | 親エリア ID。`areas[].id` を参照 (R-8)。省略すると最上位のエリア。`parent` をたどって自分自身に戻ってはならない (A-1) |
 | `location` | 文字列 / null | | 所在地 |
 | `description` | 文字列 / null | | 補足 |
@@ -55,6 +56,7 @@ drawnw ファイルに書ける項目の一覧です。
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
 | `id` | 文字列 | ○ | 機器 ID |
+| `name` | 文字列 / null | | 機器名 |
 | `area` | 文字列 | ○ | 設置エリア ID。`areas[].id` を参照 (R-1) |
 | `role` | 列挙 | | 機器の役割 (下表) |
 | `platform` | 文字列 / null | | 機種・型番 |
@@ -83,7 +85,8 @@ drawnw ファイルに書ける項目の一覧です。
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `name` | 文字列 | ○ | インターフェース名。機器内で一意 (U-2) |
+| `id` | 文字列 | ○ | インターフェース ID。機器内で一意 (U-2) |
+| `name` | 文字列 / null | | インターフェース名 |
 | `description` | 文字列 / null | | 補足 |
 | `ipv4` | 文字列 / null | | IPv4 アドレス (CIDR 形式) |
 | `ipv6` | 文字列 / null | | IPv6 アドレス (CIDR 形式)。自動で付くリンクローカルアドレスは書かない |
@@ -98,7 +101,7 @@ drawnw ファイルに書ける項目の一覧です。
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
 | `id` | 文字列 | ○ | クラウド ID |
-| `name` | 文字列 | ○ | クラウドの名称 |
+| `name` | 文字列 / null | | クラウドの名称 |
 | `kind` | 列挙 | | クラウドの種別。`vpn` / `internet` / `other` |
 | `description` | 文字列 / null | | 補足 |
 
@@ -151,13 +154,13 @@ link の端点。次のいずれか 1 つの形で書く。
 
 | 形 | 意味 | 使える type |
 |---|---|---|
-| `{ device: <機器ID>, interface: <IF名> }` | 機器のインターフェース | すべて |
+| `{ device: <機器ID>, interface: <インターフェースID> }` | 機器のインターフェース | すべて |
 | `{ cloud: <クラウドID> }` | クラウド | `carrier` のみ |
 | `{ unknown: true }` | 接続先不明。リンクは確立しているが、相手の機器・IF は未判明 | `cable` の片側のみ (L-5) |
 | `{ none: true }` | 接続先なし。ケーブルは挿さっているがリンクが確立しておらず、相手の機器が確認できない | `cable` の片側のみ (L-5) |
 
 - `device` は `devices[].id`、`cloud` は `clouds[].id` を参照する (R-4、R-5)
-- `interface` は `devices[].interfaces` に宣言されていなくてもよい
+- `interface` はその機器の `interfaces[].id` を指す。`devices[].interfaces` に宣言されていなくてもよい
 - 接続先が判明したら、`{ unknown: true }` / `{ none: true }` を `{ device, interface }` に置き換える
 - `{ unknown: true }` と `{ none: true }` を組み合わせて両端点に書くことはできない (L-5)
 
@@ -180,8 +183,9 @@ link の端点。次のいずれか 1 つの形で書く。
 本社と支社をインターネット回線で結び、本社 1F にコアスイッチ、3F にフロアスイッチがある構成。
 
 ```yaml
-drawnw: "0.1"
+drawnw: "0.2"
 network:
+  id: sample
   name: サンプル社ネットワーク
 
 areas:
@@ -201,24 +205,24 @@ devices:
     area: hq-1f
     role: router
     interfaces:
-      - name: wan1
+      - id: wan1
         ipv4: 203.0.113.10/30
-      - name: lan1
+      - id: lan1
         ipv4: 10.0.10.1/24
         segments: [hq-staff]
   - id: hq-core01
     area: hq-1f
     role: l3switch
     interfaces:
-      - name: port1
+      - id: port1
         segments: [hq-staff]
-      - name: port47
+      - id: port47
         lag: lag1
         segments: [hq-staff, hq-guest]
-      - name: port48
+      - id: port48
         lag: lag1
         segments: [hq-staff, hq-guest]
-      - name: vlan10
+      - id: vlan10
         ipv4: 10.0.10.2/24
         mgmt: true
         segments: [hq-staff]
@@ -226,17 +230,17 @@ devices:
     area: hq-3f
     role: l2switch
     interfaces:
-      - name: port1
+      - id: port1
         lag: lag1
         segments: [hq-staff, hq-guest]
-      - name: port2
+      - id: port2
         lag: lag1
         segments: [hq-staff, hq-guest]
   - id: br-rt01
     area: br01
     role: router
     interfaces:
-      - name: wan1
+      - id: wan1
         ipv4: 198.51.100.20/30
 
 clouds:
