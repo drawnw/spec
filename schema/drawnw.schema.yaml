@@ -222,10 +222,10 @@ $defs:
         description: 補足
       ipv4:
         type: [string, 'null']
-        description: IPv4アドレス (CIDR形式)
+        description: IPv4アドレス
       ipv6:
         type: [string, 'null']
-        description: IPv6アドレス (CIDR形式。自動で付くリンクローカルアドレスは書かない)
+        description: IPv6アドレス (自動で付くリンクローカルアドレスは書かない)
       mgmt:
         type: [boolean, 'null']
         description: 機器の管理 (SSH / SNMP 等) に使うインターフェースであれば true
