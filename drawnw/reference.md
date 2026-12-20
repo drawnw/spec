@@ -2,8 +2,8 @@
 
 drawnw ファイルに書ける項目の一覧です。
 
-- 項目の形 (型・必須かどうか) の正式な定義: [`schema/drawnw.schema.yaml`](../schema/drawnw.schema.yaml)
-- JSON Schema では表現できない制約: [`docs/spec.md`](spec.md) (表中の `U-1` などは spec.md の制約 ID)
+- 項目の形 (型・必須かどうか) の正式な定義: [`drawnw.schema.yaml`](drawnw.schema.yaml)
+- JSON Schema では表現できない制約: [`spec.md`](spec.md) (表中の `U-1` などは spec.md の制約 ID)
 
 ## 共通のきまり
 

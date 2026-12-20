@@ -1,6 +1,7 @@
 # ADR-0001: ネットワーク構成の「事実」のみを記録する DSL として drawnw 0.1 を定める
 
 - Status: Accepted
+- 対象: drawnw
 - Date: 2026-12-13
 - 一部改訂: §1 の「リンクダウン」の扱いを [ADR-0002](0002-endpoint-none.md) で変更
 
@@ -51,8 +52,8 @@ drawnw が記録するのは、**観測・契約・設定によって確認で�
 - `network` (必須): ネットワーク全体のメタ情報
 - `areas` / `devices` / `clouds` / `circuits` / `links` / `segments` (任意)
 
-各要素のフィールド定義は `schema/drawnw.schema.yaml` に、JSON Schema では表現できない
-意味的制約 (参照の整合性、link type ごとの端点制約など) は [`docs/spec.md`](../spec.md) に定める。
+各要素のフィールド定義は `drawnw/drawnw.schema.yaml` に、JSON Schema では表現できない
+意味的制約 (参照の整合性、link type ごとの端点制約など) は [`drawnw/spec.md`](../drawnw/spec.md) に定める。
 
 - **link 端点の `interface` は `devices[].interfaces` に宣言されていなくてもよい。**
   宣言を必須にすると、ケーブル 1 本ごとに IF を 2 か所へ書く手間が生じるため。

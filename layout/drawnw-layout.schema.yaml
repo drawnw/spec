@@ -1,0 +1,153 @@
+# drawnw-layout スキーマ (YAML 表記の JSON Schema)
+$schema: https://json-schema.org/draft/2020-12/schema
+title: drawnw-layout
+description: drawnw ファイル (事実) から図を描くための、見せ方のファイル全体。1 ファイルが 1 つの図を表す。
+type: object
+properties:
+  drawnwLayout:
+    description: drawnw-layout スキーマバージョン。同じ 0.1 の版 (0.1.0, 0.1.1, …) をすべて受け付ける (README の「版」)
+    pattern: '^0\.1\.(0|[1-9][0-9]*)$'
+    type: string
+  source:
+    description: 図の元になる drawnw ファイル。このファイルから見た相対パス (ファイル名だけなら同じフォルダ)
+    type: string
+    minLength: 1
+  kind:
+    description: 図の種類 (描き方)
+    enum:
+    - diagram
+    type: string
+  title:
+    description: 図の名前
+    type: string
+    minLength: 1
+  show:
+    $ref: '#/$defs/Show'
+  layout:
+    description: 要素ごとの、枠の中での行と列。書かなかった要素の置き場所は spec.md の規則で決まる
+    items:
+      $ref: '#/$defs/Cell'
+    type: array
+required:
+- drawnwLayout
+- source
+- kind
+- title
+additionalProperties: false
+$defs:
+  Show:
+    additionalProperties: false
+    description: 図に何を描くか。省略した項目は既定 (spec.md) に従う
+    properties:
+      include:
+        $ref: '#/$defs/Filter'
+        description: これに当てはまる要素だけを描く。省略するとすべて
+      exclude:
+        $ref: '#/$defs/Filter'
+        description: これに当てはまる要素を描かない。include の後に適用する
+      segments:
+        description: 色の領域を描くセグメントの ID。省略するとどれも描かない
+        items:
+          type: string
+        type: array
+        uniqueItems: true
+      links:
+        description: 描く link の type。省略するとすべて
+        items:
+          enum:
+          - cable
+          - wireless
+          - carrier
+          type: string
+        type: array
+        uniqueItems: true
+    type: object
+  Filter:
+    additionalProperties: false
+    description: 要素の絞り込み。いずれかの条件に当てはまる要素が対象になる
+    properties:
+      roles:
+        description: 機器の役割
+        items:
+          enum:
+          - router
+          - l3switch
+          - l2switch
+          - firewall
+          - loadbalancer
+          - wireless-controller
+          - ap
+          - server
+          - client
+          - other
+          type: string
+        type: array
+        uniqueItems: true
+      areas:
+        description: エリアの ID。そのエリアの子孫のエリアと、それらのエリアの機器も対象になる
+        items:
+          type: string
+        type: array
+        uniqueItems: true
+      devices:
+        description: 機器の ID
+        items:
+          type: string
+        type: array
+        uniqueItems: true
+      clouds:
+        description: クラウドの ID
+        items:
+          type: string
+        type: array
+        uniqueItems: true
+    type: object
+  Cell:
+    description: 1 つの要素の行と列。要素は area / device / cloud / unknown / none のどれか 1 つで指す
+    oneOf:
+    - required: [area]
+    - required: [device]
+    - required: [cloud]
+    - required: [unknown]
+    - required: [none]
+    properties:
+      area:
+        description: エリアの ID
+        type: string
+      device:
+        description: 機器の ID
+        type: string
+      cloud:
+        description: クラウドの ID
+        type: string
+      unknown:
+        $ref: '#/$defs/OtherEnd'
+        description: 接続先不明の端点。その link のもう一方の端点 (機器の IF) で指す
+      none:
+        $ref: '#/$defs/OtherEnd'
+        description: 接続先なしの端点。その link のもう一方の端点 (機器の IF) で指す
+      row:
+        description: 行の番号。0 が一番上
+        minimum: 0
+        type: integer
+      column:
+        description: 列の番号。0 が一番左
+        minimum: 0
+        type: integer
+    required:
+    - row
+    - column
+    additionalProperties: false
+    type: object
+  OtherEnd:
+    additionalProperties: false
+    description: link のもう一方の端点。drawnw の端点 { device, interface } と同じ形
+    properties:
+      device:
+        type: string
+      interface:
+        type: string
+    required:
+    - device
+    - interface
+    type: object
