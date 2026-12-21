@@ -1,6 +1,6 @@
 # drawnw 0.2.1 仕様: 意味的制約
 
-drawnw ファイルの形 (項目名・型・必須かどうか) は `schema/drawnw.schema.yaml` で定める。
+drawnw ファイルの形 (項目名・型・必須かどうか) は `drawnw.schema.yaml` で定める。
 本書は、JSON Schema では表現できない制約 (意味的制約) を定める。
 drawnw ファイルは、スキーマ検証と本書の制約の両方を満たさなければならない。
 
