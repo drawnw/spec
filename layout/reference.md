@@ -1,4 +1,4 @@
-# drawnw-layout 0.1.0 リファレンス
+# drawnw-layout 0.2.0 リファレンス
 
 drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です。
 
@@ -17,9 +17,9 @@ drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です�
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `drawnwLayout` | 文字列 | ○ | スキーマバージョン。`"0.1.<数字>"` (例: `"0.1.0"`) |
+| `drawnwLayout` | 文字列 | ○ | スキーマバージョン。`"0.2.<数字>"` (例: `"0.2.0"`) |
 | `source` | 文字列 | ○ | 元になる drawnw ファイル。このファイルから見た相対パス (ファイル名だけなら同じフォルダ) |
-| `kind` | 文字列 | ○ | 図の種類。0.1 では `diagram` のみ (spec.md §4) |
+| `kind` | 文字列 | ○ | 図の種類。`diagram` (構成図) / `bus` (BUS図) (spec.md §4) |
 | `title` | 文字列 | ○ | 図の名前 |
 | `show` | [show](#show) | | 何を描くか (spec.md §2) |
 | `layout` | [cell](#cell) の配列 | | 要素の行と列 (spec.md §3) |
@@ -32,8 +32,8 @@ drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です�
 |---|---|---|---|
 | `include` | [filter](#filter) | | これに当てはまる要素だけを描く。省略するとすべて (S-1) |
 | `exclude` | [filter](#filter) | | これに当てはまる要素を描かない。`include` の後に適用する (S-2) |
-| `segments` | 文字列の配列 | | 色の領域を描くセグメントの ID。省略するとどれも描かない (S-5) |
-| `links` | 文字列の配列 | | 描く link の type (`cable` / `wireless` / `carrier`)。省略するとすべて (S-4) |
+| `segments` | 文字列の配列 | | セグメントの ID。`diagram` では色の領域を描くセグメント (S-5)、`bus` ではバスとして描くセグメント (B-1)。省略するとどれも描かない |
+| `links` | 文字列の配列 | | 描く link の type (`cable` / `wireless` / `carrier`)。省略するとすべて (S-4)。`bus` では使わない (B-3) |
 
 ## filter
 
@@ -55,6 +55,7 @@ drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です�
 | `area` | 文字列 | エリアの ID |
 | `device` | 文字列 | 機器の ID |
 | `cloud` | 文字列 | クラウドの ID |
+| `segment` | 文字列 | セグメントの ID (`bus` のバス) |
 | `unknown` | `{ device, interface }` | 接続先不明の端点。その link のもう一方の端点 (機器の IF) で指す |
 | `none` | `{ device, interface }` | 接続先なしの端点。その link のもう一方の端点 (機器の IF) で指す |
 
@@ -73,7 +74,7 @@ drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です�
 [drawnw リファレンスの例](../drawnw/reference.md#例) から、本社だけの図を描く。
 
 ```yaml
-drawnwLayout: "0.1.0"
+drawnwLayout: "0.2.0"
 source: network.drawnw.yaml
 kind: diagram
 title: 本社 物理構成図
@@ -98,3 +99,27 @@ layout:
 ```
 
 `include` で本社に絞っているので、クラウド `internet` と、本社以外につながる回線は描かない (S-1、S-4)。
+
+### BUS図
+
+同じ drawnw ファイルから、本社のセグメントの BUS図を描く。
+
+```yaml
+drawnwLayout: "0.2.0"
+source: network.drawnw.yaml
+kind: bus
+title: 本社 BUS図
+show:
+  segments: [hq-staff, hq-guest]
+layout:
+  - { device: hq-rt01, row: 0, column: 0 }
+  - { segment: hq-staff, row: 1, column: 0 }
+  - { device: hq-core01, row: 2, column: 0 }
+  - { device: hq-floor01, row: 2, column: 1 }
+  - { segment: hq-guest, row: 3, column: 0 }
+```
+
+- `hq-rt01` の `lan1` から社員のバスへの接続線には、`lan1` と `.1` を表示する (H-1)。社員のバスには `社員用 VLAN 10 10.0.10.0/24` を表示する
+- `hq-core01` と `hq-floor01` の、両方のセグメントに属する IF からは、上下 2 本のバスへ接続線を引く (B-4)
+- 機器には、`本社 1F`・`本社 3F` のように、直接属するエリアの名前を添える
+- どのバスにもつながらない `br-rt01` と、クラウド・link は描かない (B-2、B-3)
