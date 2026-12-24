@@ -5,8 +5,8 @@ description: drawnw ファイル (事実) から図を描くための、見せ�
 type: object
 properties:
   drawnwLayout:
-    description: drawnw-layout スキーマバージョン。同じ 0.1 の版 (0.1.0, 0.1.1, …) をすべて受け付ける (README の「版」)
-    pattern: '^0\.1\.(0|[1-9][0-9]*)$'
+    description: drawnw-layout スキーマバージョン。同じ 0.2 の版 (0.2.0, 0.2.1, …) をすべて受け付ける (README の「版」)
+    pattern: '^0\.2\.(0|[1-9][0-9]*)$'
     type: string
   source:
     description: 図の元になる drawnw ファイル。このファイルから見た相対パス (ファイル名だけなら同じフォルダ)
@@ -16,6 +16,7 @@ properties:
     description: 図の種類 (描き方)
     enum:
     - diagram
+    - bus
     type: string
   title:
     description: 図の名前
@@ -46,13 +47,13 @@ $defs:
         $ref: '#/$defs/Filter'
         description: これに当てはまる要素を描かない。include の後に適用する
       segments:
-        description: 色の領域を描くセグメントの ID。省略するとどれも描かない
+        description: セグメントの ID。diagram では色の領域を描くセグメント、bus ではバスとして描くセグメント。省略するとどれも描かない
         items:
           type: string
         type: array
         uniqueItems: true
       links:
-        description: 描く link の type。省略するとすべて
+        description: 描く link の type。省略するとすべて。bus では使わない
         items:
           enum:
           - cable
@@ -103,11 +104,12 @@ $defs:
         uniqueItems: true
     type: object
   Cell:
-    description: 1 つの要素の行と列。要素は area / device / cloud / unknown / none のどれか 1 つで指す
+    description: 1 つの要素の行と列。要素は area / device / cloud / segment / unknown / none のどれか 1 つで指す
     oneOf:
     - required: [area]
     - required: [device]
     - required: [cloud]
+    - required: [segment]
     - required: [unknown]
     - required: [none]
     properties:
@@ -119,6 +121,9 @@ $defs:
         type: string
       cloud:
         description: クラウドの ID
+        type: string
+      segment:
+        description: セグメントの ID (bus のバス)
         type: string
       unknown:
         $ref: '#/$defs/OtherEnd'
