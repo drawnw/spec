@@ -1,4 +1,4 @@
-# drawnw-layout 0.2.0 リファレンス
+# drawnw-layout 0.2.1 リファレンス
 
 drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です。
 
@@ -17,7 +17,7 @@ drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です�
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `drawnwLayout` | 文字列 | ○ | スキーマバージョン。`"0.2.<数字>"` (例: `"0.2.0"`) |
+| `drawnwLayout` | 文字列 | ○ | スキーマバージョン。`"0.2.<数字>"` (例: `"0.2.1"`) |
 | `source` | 文字列 | ○ | 元になる drawnw ファイル。このファイルから見た相対パス (ファイル名だけなら同じフォルダ) |
 | `kind` | 文字列 | ○ | 図の種類。`diagram` (構成図) / `bus` (BUS図) (spec.md §4) |
 | `title` | 文字列 | ○ | 図の名前 |
@@ -74,7 +74,7 @@ drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です�
 [drawnw リファレンスの例](../drawnw/reference.md#例) から、本社だけの図を描く。
 
 ```yaml
-drawnwLayout: "0.2.0"
+drawnwLayout: "0.2.1"
 source: network.drawnw.yaml
 kind: diagram
 title: 本社 物理構成図
@@ -105,7 +105,7 @@ layout:
 同じ drawnw ファイルから、本社のセグメントの BUS図を描く。
 
 ```yaml
-drawnwLayout: "0.2.0"
+drawnwLayout: "0.2.1"
 source: network.drawnw.yaml
 kind: bus
 title: 本社 BUS図
@@ -115,11 +115,12 @@ layout:
   - { device: hq-rt01, row: 0, column: 0 }
   - { segment: hq-staff, row: 1, column: 0 }
   - { device: hq-core01, row: 2, column: 0 }
-  - { device: hq-floor01, row: 2, column: 1 }
   - { segment: hq-guest, row: 3, column: 0 }
 ```
 
 - `hq-rt01` の `lan1` から社員のバスへの接続線には、`lan1` と `.1` を表示する (H-1)。社員のバスには `社員用 VLAN 10 10.0.10.0/24` を表示する
-- `hq-core01` と `hq-floor01` の、両方のセグメントに属する IF からは、上下 2 本のバスへ接続線を引く (B-4)
-- 機器には、`本社 1F`・`本社 3F` のように、直接属するエリアの名前を添える
-- どのバスにもつながらない `br-rt01` と、クラウド・link は描かない (B-2、B-3)
+- `hq-core01` は、社員のセグメントの範囲内のアドレスを持つ `vlan10` からだけ、社員のバスへ接続線を引く (`.2`)。
+  アドレスのない `port1`・`port47`・`port48` からは引かない (B-4)
+- アドレスを持たない `hq-floor01` と、どのバスにもつながらない `br-rt01`、クラウド・link は描かない (B-2、B-3)。
+  来客用のバスは、範囲内のアドレスを持つ IF がないので、接続線のないバスとして描く (B-1)
+- 機器には、`本社 1F` のように、直接属するエリアの名前を添える
