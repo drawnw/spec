@@ -5,8 +5,8 @@ description: ネットワーク構成の事実を記録する DSL ファイル�
 type: object
 properties:
   drawnw:
-    const: '0.2.1'
-    description: drawnw スキーマバージョン
+    description: drawnw スキーマバージョン。同じ 0.3 の版 (0.3.0, 0.3.1, …) をすべて受け付ける (README の「版」)
+    pattern: '^0\.3\.(0|[1-9][0-9]*)$'
     type: string
   network:
     $ref: '#/$defs/NetworkMeta'

@@ -1,4 +1,4 @@
-# drawnw-layout 0.2.1 仕様: 描く要素と置き場所
+# drawnw-layout 0.3.0 仕様: 描く要素と置き場所
 
 drawnw-layout ファイルの形 (項目名・型・必須かどうか) は `drawnw-layout.schema.yaml` で、項目の一覧は
 [`reference.md`](reference.md) で定める。本書は、drawnw-layout ファイルから図の内容を決める規則を定める。

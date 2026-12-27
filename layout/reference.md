@@ -1,4 +1,4 @@
-# drawnw-layout 0.2.1 リファレンス
+# drawnw-layout 0.3.0 リファレンス
 
 drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です。
 
@@ -11,13 +11,14 @@ drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です�
 - drawnw-layout ファイルは drawnw ファイルを参照する (`source`)。drawnw ファイルは drawnw-layout ファイルを参照しない
 - 形式はトップレベルの `drawnwLayout` で判別する。ファイル名 (拡張子) では判別しない
 - スキーマに定義していない項目を書くとエラーになる
+- YAML のアンカー (`&`) とエイリアス (`*`) は使わない。同じ内容は、それぞれの場所に書く
 - 座標・大きさ・間隔は書かない。図を描くツールが決める
 
 ## ファイルの構成
 
 | 項目 | 型 | 必須 | 説明 |
 |---|---|---|---|
-| `drawnwLayout` | 文字列 | ○ | スキーマバージョン。`"0.2.<数字>"` (例: `"0.2.1"`) |
+| `drawnwLayout` | 文字列 | ○ | スキーマバージョン。`"0.3.<数字>"` (例: `"0.3.0"`) |
 | `source` | 文字列 | ○ | 元になる drawnw ファイル。このファイルから見た相対パス (ファイル名だけなら同じフォルダ) |
 | `kind` | 文字列 | ○ | 図の種類。`diagram` (構成図) / `bus` (BUS図) (spec.md §4) |
 | `title` | 文字列 | ○ | 図の名前 |
@@ -74,7 +75,7 @@ drawnw-layout ファイル (図の見せ方) に書ける項目の一覧です�
 [drawnw リファレンスの例](../drawnw/reference.md#例) から、本社だけの図を描く。
 
 ```yaml
-drawnwLayout: "0.2.1"
+drawnwLayout: "0.3.0"
 source: network.drawnw.yaml
 kind: diagram
 title: 本社 物理構成図
@@ -105,7 +106,7 @@ layout:
 同じ drawnw ファイルから、本社のセグメントの BUS図を描く。
 
 ```yaml
-drawnwLayout: "0.2.1"
+drawnwLayout: "0.3.0"
 source: network.drawnw.yaml
 kind: bus
 title: 本社 BUS図
