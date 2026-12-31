@@ -6,7 +6,7 @@ type: object
 properties:
   drawnwLayout:
     description: drawnw-layout スキーマバージョン
-    pattern: '^0\.3\.(0|[1-9][0-9]*)$'
+    pattern: '^0\.4\.(0|[1-9][0-9]*)$'
     type: string
   source:
     description: 図の元になる drawnw ファイル。このファイルから見た相対パス (ファイル名だけなら同じフォルダ)
