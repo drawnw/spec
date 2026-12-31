@@ -44,7 +44,7 @@ drawnw ファイルに書ける項目の一覧です。
 |---|---|---|---|
 | `id` | 文字列 | ○ | エリア ID |
 | `name` | 文字列 / null | | エリア名 |
-| `parent` | 文字列 / null | | 親エリア ID。`areas[].id` を参照 (R-8)。省略すると最上位のエリア。`parent` をたどって自分自身に戻ってはならない (A-1) |
+| `parent` | 文字列 / null | | 親エリア ID。`areas[].id` を参照 (R-6)。省略すると最上位のエリア。`parent` をたどって自分自身に戻ってはならない (A-1) |
 | `location` | 文字列 / null | | 所在地 |
 | `description` | 文字列 / null | | 補足 |
 
@@ -129,7 +129,7 @@ drawnw ファイルに書ける項目の一覧です。
 |---|---|---|---|
 | `type` | 列挙 | ○ | 接続の種別 (下表) |
 | `endpoints` | [endpoint](#endpoints) の配列 (2 個) | ○ | 両端点 |
-| `circuit` | 文字列 / null | | 回線 ID。`circuits[].id` を参照 (R-6)。`carrier` では必須、他の type では指定不可 (F-1) |
+| `circuit` | 文字列 / null | | 回線 ID。`circuits[].id` を参照 (R-5)。`carrier` では必須、他の type では指定不可 (F-1) |
 | `label` | 文字列 / null | | ケーブルに貼られたラベル。`cable` のみ (F-2) |
 | `speed` | 文字列 / null | | リンク速度 (例: `1G`、`10G`)。`cable` のみ (F-2)。接続先なしの端点を含む link では指定不可 (F-3) |
 | `media` | 文字列 / null | | ケーブルの種類 (例: `UTP Cat6`、`SMF LR`、`DAC`)。`cable` のみ (F-2) |
@@ -159,7 +159,7 @@ link の端点。次のいずれか 1 つの形で書く。
 | `{ unknown: true }` | 接続先不明。リンクは確立しているが、相手の機器・IF は未判明 | `cable` の片側のみ (L-5) |
 | `{ none: true }` | 接続先なし。ケーブルは挿さっているがリンクが確立しておらず、相手の機器が確認できない | `cable` の片側のみ (L-5) |
 
-- `device` は `devices[].id`、`cloud` は `clouds[].id` を参照する (R-4、R-5)
+- `device` は `devices[].id`、`cloud` は `clouds[].id` を参照する (R-3、R-4)
 - `interface` はその機器の `interfaces[].id` を指す。`devices[].interfaces` に宣言されていなくてもよい
 - 接続先が判明したら、`{ unknown: true }` / `{ none: true }` を `{ device, interface }` に置き換える
 - `{ unknown: true }` と `{ none: true }` を組み合わせて両端点に書くことはできない (L-5)
