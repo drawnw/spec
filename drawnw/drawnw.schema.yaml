@@ -6,7 +6,7 @@ type: object
 properties:
   drawnw:
     description: drawnw スキーマバージョン
-    pattern: '^0\.3\.(0|[1-9][0-9]*)$'
+    pattern: '^0\.4\.(0|[1-9][0-9]*)$'
     type: string
   network:
     $ref: '#/$defs/NetworkMeta'
@@ -222,22 +222,16 @@ $defs:
         description: 補足
       ipv4:
         type: [string, 'null']
-        description: IPv4アドレス
+        description: IPv4アドレス。このアドレスを範囲に持つセグメントに属する (spec.md §7)
       ipv6:
         type: [string, 'null']
-        description: IPv6アドレス (自動で付くリンクローカルアドレスは書かない)
+        description: IPv6アドレス (自動で付くリンクローカルアドレスは書かない)。このアドレスを範囲に持つセグメントに属する (spec.md §7)
       mgmt:
         type: [boolean, 'null']
         description: 機器の管理 (SSH / SNMP 等) に使うインターフェースであれば true
       lag:
         type: [string, 'null']
         description: 所属する LAG (複数のポートを束ねたもの) の名前
-      segments:
-        description: 所属セグメントIDの一覧 (segments を参照。複数の VLAN を流すトランクポートは複数書く)
-        items:
-          type: string
-        uniqueItems: true
-        type: array
     required:
     - id
     title: Interface

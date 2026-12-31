@@ -4,6 +4,7 @@
 - 対象: drawnw-layout
 - Date: 2026-12-25
 - 改訂対象: [ADR-0004](0004-bus-diagram.md) §5 (線にはアドレスのホスト部を書く)
+- 改訂: [ADR-0007](0007-segments-by-address.md) (drawnw 0.4.0・drawnw-layout 0.4.0) で、IF の `segments` をなくし、所属をアドレスから計算するようにした。下の Alternatives の「`segments` を見ず、アドレスの範囲だけで引く」は、そこで採用した
 
 ## Context
 

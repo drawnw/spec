@@ -17,7 +17,7 @@ drawnw ファイルには、図の見せ方、想定経路、論理的な接続�
 ## 例
 
 ```yaml
-drawnw: "0.3.0"
+drawnw: "0.4.0"
 network:
   id: sample
   name: サンプル社ネットワーク
@@ -48,7 +48,7 @@ drawnw ファイルには図の見せ方を書かない。図を描くときは�
 1 つの drawnw ファイルから、図ごとに drawnw-layout ファイルを作れる。
 
 ```yaml
-drawnwLayout: "0.3.0"
+drawnwLayout: "0.4.0"
 source: network.drawnw.yaml
 kind: diagram
 title: 本社 物理構成図
